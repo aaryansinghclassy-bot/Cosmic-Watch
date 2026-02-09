@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interstellar Asteroid Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container d-flex align-items-center justify-content-between">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-meteor"></i> Asteroid Tracker
+            </a>
+            <div class="d-flex align-items-center">
+                <div class="navbar-nav d-flex align-items-center">
+                    <a class="nav-link" href="#aboutme" id="aboutme-btn">About Me</a>
+                    <a class="nav-link" href="/dashboard">Dashboard</a>
+                    <a class="nav-link" href="/alerts">Alerts</a>
+                </div>
+                <form class="d-flex ms-3">
+                    <input class="form-control" type="search" placeholder="Search asteroids..." aria-label="Search">
+                    <button class="btn btn-outline-light ms-2" type="submit">Search</button>
+                </form>
+                <a href="/logout" class="btn btn-danger ms-3">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- About Me Modal -->
+    <div class="modal fade" id="aboutMeModal" tabindex="-1" aria-labelledby="aboutMeModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content aboutme-modal-content">
+          <div class="modal-header border-0">
+            <h2 class="modal-title w-100 text-center" id="aboutMeModalLabel">About Interstellar Asteroid Tracker</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="aboutme-details p-4">
+              <h4 class="mb-3">🚀 Application Overview</h4>
+              <p class="fs-5 mb-4">Interstellar Asteroid Tracker is a cutting-edge platform for real-time monitoring, risk analysis, and visualization of near-Earth objects. Powered by NASA's NEO API and advanced AI algorithms, it provides critical threat detection and interactive dashboards for researchers, educators, and enthusiasts.</p>
+              <ul class="list-group mb-4">
+                <li class="list-group-item bg-transparent border-0 text-white"><b>Live Data Sync:</b> Daily updates from NASA</li>
+                <li class="list-group-item bg-transparent border-0 text-white"><b>AI Risk Analysis:</b> Automated threat scoring</li>
+                <li class="list-group-item bg-transparent border-0 text-white"><b>Interactive Visuals:</b> Dynamic charts & graphs</li>
+                <li class="list-group-item bg-transparent border-0 text-white"><b>Alerts:</b> Immediate notifications for critical threats</li>
+                <li class="list-group-item bg-transparent border-0 text-white"><b>Secure Login:</b> User authentication for personalized experience</li>
+              </ul>
+              <div class="aboutme-footer mt-4">
+                <span class="badge bg-gradient text-white fs-6 p-3" style="background: linear-gradient(90deg, #ff416c 0%, #764ba2 100%);">Developed for Education & Research | Data Source: NASA NEO API</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Section -->
+    <section class="stats-section py-5">
+        <div class="container">
+            <div class="row text-center" id="live-stats">
+                <!-- Stats will be loaded by JavaScript -->
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <h3 id="total-asteroids">0</h3>
+                        <p>Total Tracked</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <h3 id="critical-asteroids" class="text-danger">0</h3>
+                        <p>Critical Threats</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <h3 id="close-approaches">0</h3>
+                        <p>Close Approaches</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <h3 id="last-updated">-</h3>
+                        <p>Last Updated</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section py-5 bg-light">
+        <div class="container">
+            <h2 class="text-center mb-5">Powerful Features</h2>
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-satellite-dish"></i>
+                        </div>
+                        <h4>Real-time Tracking</h4>
+                        <p>Live data from NASA's NEO API updated daily with automatic background synchronization.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h4>AI Risk Analysis</h4>
+                        <p>Advanced algorithms calculate risk scores based on speed, size, distance, and orbital data.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h4>Interactive Visualizations</h4>
+                        <p>Beautiful charts and graphs to understand asteroid patterns and threat levels.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Risk Levels Section -->
+    <section class="risk-section py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">Risk Level Classification</h2>
+            <div class="row">
+                <div class="col-md-3 mb-4">
+                    <div class="risk-card low-risk">
+                        <h4><i class="fas fa-check-circle"></i> LOW</h4>
+                        <p>Minimal threat, safe distance maintained</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="risk-card medium-risk">
+                        <h4><i class="fas fa-exclamation-triangle"></i> MEDIUM</h4>
+                        <p>Requires monitoring, moderate parameters</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="risk-card high-risk">
+                        <h4><i class="fas fa-skull-crossbones"></i> HIGH</h4>
+                        <p>Significant threat, close observation needed</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="risk-card critical-risk">
+                        <h4><i class="fas fa-radiation"></i> CRITICAL</h4>
+                        <p>Immediate attention required</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-white py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Interstellar Asteroid Tracker</h5>
+                    <p>Project for educational and research purposes</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p>Data Source: NASA NEO API</p>
+                    <p>© 2024 All Rights Reserved</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        // Load initial stats
+        fetch('/api/asteroids')
+            .then(response => response.json())
+            .then(data => {
+                const total = data.length;
+                const critical = data.filter(a => a.risk_level === 'CRITICAL').length;
+                document.getElementById('total-asteroids').textContent = total;
+                document.getElementById('critical-asteroids').textContent = critical;
+                document.getElementById('close-approaches').textContent = 
+                    data.filter(a => a.miss_distance_km < 10000000).length;
+                if(data.length > 0) {
+                    const latest = new Date(data[0].last_updated || data[0].close_approach_date);
+                    document.getElementById('last-updated').textContent = 
+                        latest.toLocaleDateString() + ' ' + latest.toLocaleTimeString();
+                }
+            });
+
+        // About Me Modal trigger
+        document.addEventListener('DOMContentLoaded', function() {
+            var aboutBtn = document.getElementById('aboutme-btn');
+            if (aboutBtn) {
+                aboutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    var modal = new bootstrap.Modal(document.getElementById('aboutMeModal'));
+                    modal.show();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

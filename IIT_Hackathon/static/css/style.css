@@ -1,0 +1,276 @@
+/* Custom Navbar Styles for Asteroid Tracker */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 30px;
+    background: #1f252c;
+    color: white;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 25px;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-links li a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+.nav-links li a:hover,
+.nav-links li a.active {
+    background: #6c63ff;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+}
+
+.search-box input {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: none;
+}
+
+.search-box button {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #6c63ff;
+    color: white;
+    cursor: pointer;
+}
+
+.logout-btn {
+    background: #ff4d4d;
+    color: white;
+    padding: 6px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+/* Main Styles */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+}
+
+/* Navbar Customization */
+.navbar {
+    min-height: 48px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+.navbar-nav .nav-link {
+    font-size: 1.05rem;
+    padding: 6px 16px;
+    margin-right: 8px;
+    color: #e0e0e0 !important;
+    transition: color 0.2s;
+}
+.navbar-nav .nav-link.active {
+    color: #fff !important;
+    font-weight: 600;
+}
+.navbar-brand {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* Search Bar Customization */
+.navbar .form-control {
+    height: 36px;
+    font-size: 1rem;
+    border-radius: 8px;
+    margin-right: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.navbar .btn-outline-light {
+    height: 36px;
+    font-size: 1rem;
+    border-radius: 8px;
+    margin-right: 12px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    border: none;
+    transition: background 0.2s, color 0.2s;
+}
+.navbar .btn-outline-light:hover {
+    background: linear-gradient(90deg, #764ba2 0%, #667eea 100%);
+    color: #fff;
+}
+
+/* Logout Button Customization */
+.navbar .btn-danger {
+    height: 36px;
+    font-size: 1rem;
+    border-radius: 8px;
+    margin-left: 8px;
+    background: linear-gradient(90deg, #ff416c 0%, #ff4b2b 100%);
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(255,65,108,0.15);
+    transition: background 0.2s, box-shadow 0.2s;
+}
+.navbar .btn-danger:hover {
+    background: linear-gradient(90deg, #ff4b2b 0%, #ff416c 100%);
+    box-shadow: 0 4px 16px rgba(255,65,108,0.25);
+    color: #fff;
+}
+
+/* Hero Section */
+.hero-section {
+    color: white;
+    padding: 100px 0;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+/* Stats Cards */
+.stats-section {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 15px;
+    padding: 30px;
+    margin: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-10px);
+}
+
+.stat-card h3 {
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+/* Feature Cards */
+.feature-card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    margin: 15px 0;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+    height: 100%;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+
+.feature-icon {
+    font-size: 3rem;
+    color: #667eea;
+    margin-bottom: 20px;
+}
+
+/* Risk Cards */
+.risk-card {
+    border-radius: 15px;
+    padding: 25px;
+    color: white;
+    text-align: center;
+    transition: transform 0.3s;
+}
+
+.risk-card:hover {
+    transform: scale(1.05);
+}
+
+.low-risk {
+    background: linear-gradient(135deg, #10B981, #059669);
+}
+
+.medium-risk {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+}
+
+.high-risk {
+    background: linear-gradient(135deg, #EF4444, #DC2626);
+}
+
+.critical-risk {
+    background: linear-gradient(135deg, #7C3AED, #6D28D9);
+}
+
+/* Dashboard Styles */
+.dashboard-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Asteroid Cards */
+.asteroid-card {
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.asteroid-card:hover {
+    background-color: #f8f9fa;
+}
+
+/* Modal Styles */
+.modal-backdrop {
+    backdrop-filter: blur(5px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .stat-card {
+        margin: 10px 0;
+    }
+    
+    .hero-section {
+        padding: 60px 0;
+        text-align: center;
+    }
+    
+    .feature-card {
+        margin: 10px 0;
+    }
+}
+
+/* About Me Modal Expensive Styling */
+.aboutme-modal-content {
+    background: linear-gradient(135deg, #ff416c 0%, #764ba2 100%);
+    color: #fff;
+    border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(255,65,108,0.25), 0 2px 8px rgba(118,75,162,0.15);
+    border: none;
+}
+.aboutme-details h4 {
+    color: #fff;
+    font-weight: 700;
+}
+.aboutme-details p, .aboutme-details ul li {
+    color: #fff;
+    font-size: 1.15rem;
+}
+.aboutme-footer .badge {
+    background: linear-gradient(90deg, #ff416c 0%, #764ba2 100%);
+    font-weight: 600;
+    border-radius: 12px;
+}

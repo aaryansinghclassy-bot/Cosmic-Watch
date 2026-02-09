@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Asteroid Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <style>
+        .asteroid-card {
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        .asteroid-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .risk-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+        .low-risk { background-color: #10B981; color: white; }
+        .medium-risk { background-color: #F59E0B; color: white; }
+        .high-risk { background-color: #EF4444; color: white; }
+        .critical-risk { background-color: #7C3AED; color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- Groq Suggestion Box (well-aligned, not overlapping sidebar) -->
+    <div style="margin-left:240px; margin-top:30px; max-width:700px;">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h5 style="margin-bottom:0;"><i class="fas fa-magic"></i> Asteroid Data Suggestion (Natural Language)</h5>
+            </div>
+            <div class="card-body">
+                <form id="suggest-form" onsubmit="return false;">
+                    <div class="input-group mb-3">
+                        <input type="text" id="suggest-query" class="form-control" placeholder="Ask in natural language (e.g. Show me high-risk asteroids for today)" required>
+                        <button class="btn btn-primary" id="suggest-btn">Suggest</button>
+                    </div>
+                </form>
+                <div id="suggestion-result" style="margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+    <script>
+    document.getElementById('suggest-btn').onclick = async function() {
+        const query = document.getElementById('suggest-query').value;
+        const resultDiv = document.getElementById('suggestion-result');
+        resultDiv.innerHTML = '<span style="color:gray;">Thinking...</span>';
+        try {
+            const res = await fetch('/suggest', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({query})
+            });
+            const data = await res.json();
+            if (data.suggestion) {
+                resultDiv.innerHTML = '<b>Suggestion:</b><br>' + data.suggestion;
+            } else {
+                resultDiv.innerHTML = '<span style="color:red;">' + (data.error || 'No suggestion returned.') + '</span>';
+            }
+        } catch (e) {
+            resultDiv.innerHTML = '<span style="color:red;">Error: ' + e + '</span>';
+        }
+    };
+    </script>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            🚀 Asteroid Tracker
+        </div>
+
+        <ul class="nav-links">
+            <li>
+                <a href="/dashboard" class="active">Dashboard</a>
+            </li>
+        </ul>
+
+        <form action="/search" method="post" class="search-box">
+            <input type="text" name="query" placeholder="Search asteroids..." required>
+            <button type="submit">Search</button>
+        </form>
+
+        <a href="/logout" class="logout-btn">Logout</a>
+    </nav>
+
+    <!-- Sidebar Date Tracker -->
+    <div id="sidebar-date-tracker" style="position:fixed; left:0; top:70px; width:220px; height:100%; background:#f8f9fa; border-right:1px solid #eee; z-index:1000; padding:30px 15px 15px 15px; box-shadow:2px 0 8px rgba(0,0,0,0.03);">
+        <h6 style="font-weight:700; color:#333;">Filter by Date</h6>
+        <form id="date-filter-form" method="get" action="/dashboard" style="margin-top:18px;">
+            <input type="date" name="date" class="form-control mb-2" value="{{ request.args.get('date', '') }}">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Apply</button>
+        </form>
+        <div id="live-date-tracker" style="margin-top:22px; text-align:center;">
+            <span style="font-size:15px; color:#555; font-weight:600;">Live Date:</span>
+            <div id="current-date" style="font-size:18px; color:#6c63ff; font-weight:700; margin-top:2px;"></div>
+        </div>
+        <div id="live-asteroid-tracker" style="margin-top:18px; text-align:center;">
+            <span style="font-size:15px; color:#555; font-weight:600;">Today's Asteroids:</span>
+            <div id="asteroid-today-status" style="font-size:16px; color:#e53e3e; font-weight:600; margin-top:2px;"></div>
+        </div>
+        <div id="selected-date-asteroids" style="margin-top:18px; text-align:center;"></div>
+            <div id="selected-date-risk-stats" style="margin-top:18px; text-align:center;"></div>
+        <script>
+            function showAsteroidsForSelectedDate() {
+                const dateInput = document.querySelector('input[name="date"]');
+                const selectedDate = dateInput.value;
+                if (!selectedDate) {
+                    document.getElementById('selected-date-asteroids').innerHTML = '';
+                    document.getElementById('selected-date-risk-stats').innerHTML = '';
+                    return;
+                }
+                fetch('/api/asteroids')
+                    .then(response => response.json())
+                    .then(data => {
+                        const filtered = data.filter(a => a.close_approach_date === selectedDate);
+                        let html = '';
+                        if (filtered.length === 0) {
+                            html = '<div style="color:#10B981;font-weight:600;">No asteroids near Earth on this date!</div>';
+                        } else {
+                            html = `<div style="font-weight:600; color:#6c63ff;">${filtered.length} asteroid(s) on this date</div>`;
+                            html += '<table style="width:100%;margin-top:8px;font-size:14px;"><tr><th>Name</th><th>Distance (km)</th></tr>';
+                            filtered.forEach(a => {
+                                html += `<tr><td>${a.name}</td><td>${a.miss_distance_km ? a.miss_distance_km.toLocaleString() : 'N/A'}</td></tr>`;
+                            });
+                            html += '</table>';
+                        }
+                        document.getElementById('selected-date-asteroids').innerHTML = html;
+
+                        // Risk stats for selected date
+                        const critical = filtered.filter(a => a.risk_level === 'CRITICAL').length;
+                        const high = filtered.filter(a => a.risk_level === 'HIGH').length;
+                        const medium = filtered.filter(a => a.risk_level === 'MEDIUM').length;
+                        const low = filtered.filter(a => a.risk_level === 'LOW').length;
+                                document.getElementById('selected-date-risk-stats').innerHTML = `<div style="display:flex;justify-content:center;gap:12px;margin-top:10px;">
+                                    <div style="background:#F59E0B;color:#fff;padding:18px 22px;border-radius:16px;width:110px;font-weight:600;">
+                                        Critical<br><span style="font-size:22px;">${critical}</span><br><span style="font-size:13px;font-weight:400;">High priority threats</span></div>
+                                </div>`;
+                    });
+            }
+            document.querySelector('input[name="date"]').addEventListener('change', showAsteroidsForSelectedDate);
+            // Show on page load if date is pre-filled
+            if (document.querySelector('input[name="date"]').value) showAsteroidsForSelectedDate();
+        </script>
+        <script>
+            function checkAsteroidsToday() {
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const today = yyyy + '-' + mm + '-' + dd;
+                fetch('/api/asteroids')
+                    .then(response => response.json())
+                    .then(data => {
+                        const count = data.filter(a => a.close_approach_date === today).length;
+                        const statusDiv = document.getElementById('asteroid-today-status');
+                        if (count === 0) {
+                            statusDiv.textContent = 'No asteroids near Earth today!';
+                            statusDiv.style.color = '#10B981';
+                        } else {
+                            statusDiv.textContent = count + ' asteroid(s) approaching today!';
+                            statusDiv.style.color = '#e53e3e';
+                        }
+                    });
+            }
+            checkAsteroidsToday();
+            setInterval(checkAsteroidsToday, 60000);
+        </script>
+        <script>
+            function updateLiveDate() {
+                const now = new Date();
+                const yyyy = now.getFullYear();
+                const mm = String(now.getMonth() + 1).padStart(2, '0');
+                const dd = String(now.getDate()).padStart(2, '0');
+                const formatted = yyyy + '-' + mm + '-' + dd;
+                document.getElementById('current-date').textContent = formatted;
+            }
+            updateLiveDate();
+            setInterval(updateLiveDate, 60000);
+        </script
+        >
+    </div>
+    <div style="margin-left:240px;">
+    <div class="dashboard-header bg-primary text-white py-4">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+                    <p class="mb-0">Real-time asteroid monitoring and analysis</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <button class="btn btn-light" onclick="fetchNewData()">
+                        <i class="fas fa-sync-alt"></i> Refresh Data
+                    </button>
+                    <button class="btn btn-warning ms-2" onclick="showAlerts()">
+                        <i class="fas fa-bell"></i> Alerts
+                        <span id="alert-count" class="badge bg-danger">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-3 mb-4">
+                <div class="card stat-card bg-info text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Tracked</h5>
+                        <h2 class="card-text">{{ stats.get('total', 0) }}</h2>
+                        <p class="card-text"><small>Asteroids monitored</small></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card stat-card bg-warning text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">Critical</h5>
+                        <h2 class="card-text" id="critical-today">{{ stats.get('critical', 0) }}</h2>
+                        <p class="card-text"><small>High priority threats</small></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card stat-card bg-danger text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">High Risk</h5>
+                        <h2 class="card-text" id="high-today">{{ stats.get('high', 0) }}</h2>
+                        <p class="card-text"><small>Require attention</small></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card stat-card bg-success text-white">
+                    <div class="card-body">
+                        <h5 class="card-title">Low Risk</h5>
+                        <h2 class="card-text" id="low-today">{{ stats.get('low', 0) }}</h2>
+                        <p class="card-text"><small>Safe asteroids</small></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-pie"></i> Risk Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="risk-chart"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-line"></i> Speed vs Distance</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="speed-distance-chart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Asteroids Table -->
+    <div class="container mt-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-list"></i> Recent Asteroids</h5>
+                <div>
+                    <button class="btn btn-sm btn-outline-primary" onclick="sortTable('name')">
+                        Sort by Name
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger ms-2" onclick="sortTable('risk')">
+                        Sort by Risk
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="asteroids-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Size (m)</th>
+                                <th>Speed (km/s)</th>
+                                <th>Distance (km)</th>
+                                <th>Approach Date</th>
+                                <th>Risk Level</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for asteroid in asteroids %}
+                            <tr class="asteroid-card" onclick="viewAsteroid('{{ asteroid.id }}')">
+                                <td>
+                                    <strong>{{ asteroid.name }}</strong>
+                                    {% if asteroid.is_potentially_hazardous %}
+                                    <span class="badge bg-danger ms-1">Hazardous</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ "%.0f"|format(asteroid.diameter_avg_m|default(0)) }}</td>
+                                <td>{{ "%.2f"|format(asteroid.relative_velocity_kms|default(0)) }}</td>
+                                <td>{{ "%.0f"|format(asteroid.miss_distance_km|default(0)) }}</td>
+                                <td>{{ asteroid.close_approach_date }}</td>
+                                <td>
+                                    <span class="risk-badge {{ asteroid.risk_level|lower }}-risk">
+                                        {{ asteroid.risk_level }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-info" 
+                                            onclick="event.stopPropagation(); viewDetails('{{ asteroid.id }}')">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <a href="{{ asteroid.nasa_jpl_url }}" 
+                                       target="_blank" 
+                                       class="btn btn-sm btn-warning"
+                                       onclick="event.stopPropagation()">
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts Modal -->
+    <div class="modal fade" id="alertsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle"></i> High Risk Alerts</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="alerts-body">
+                    <!-- Alerts will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Source Section (above footer) -->
+    <div class="container text-center mt-5 mb-2">
+        <hr style="border-top:2px solid #6c63ff; width:60%; margin:auto;">
+        <div style="font-size:16px; color:#222; margin-top:18px; margin-bottom:8px;">
+            <strong>Data Source:</strong> NASA NEO API &nbsp;|&nbsp; <strong>Last Updated:</strong> {{ asteroids[0].last_updated if asteroids else 'N/A' }}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    </div>
+    <script>
+        function updateTodayRiskStats() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const today = yyyy + '-' + mm + '-' + dd;
+            fetch('/api/asteroids')
+                .then(response => response.json())
+                .then(data => {
+                    const todayAsteroids = data.filter(a => a.close_approach_date === today);
+                    const critical = todayAsteroids.filter(a => a.risk_level === 'CRITICAL').length;
+                    const high = todayAsteroids.filter(a => a.risk_level === 'HIGH').length;
+                    const medium = todayAsteroids.filter(a => a.risk_level === 'MEDIUM').length;
+                    const low = todayAsteroids.filter(a => a.risk_level === 'LOW').length;
+                    document.getElementById('critical-today').textContent = critical;
+                    document.getElementById('high-today').textContent = high;
+                    document.getElementById('low-today').textContent = low;
+                });
+        }
+        updateTodayRiskStats();
+        setInterval(updateTodayRiskStats, 60000);
+    </script>
+    <footer class="footer mt-3 py-3 bg-light">
+        <div class="container text-center">
+            <span style="font-size:13px; color:#999;">© 2026 Interstellar Asteroid Tracker | Designed for Learning & Safety</span>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // Load charts
+        fetch('/api/risk-chart')
+            .then(response => response.json())
+            .then(data => {
+                Plotly.newPlot('risk-chart', JSON.parse(data));
+            });
+
+        // Load speed-distance chart
+        fetch('/api/asteroids')
+            .then(response => response.json())
+            .then(data => {
+                // Create speed-distance chart manually
+                const speeds = data.map(a => a.relative_velocity_kms);
+                const distances = data.map(a => a.miss_distance_km);
+                const sizes = data.map(a => Math.min(a.diameter_avg_m / 10, 50));
+                const colors = data.map(a => 
+                    a.risk_level === 'CRITICAL' ? '#7C3AED' :
+                    a.risk_level === 'HIGH' ? '#EF4444' :
+                    a.risk_level === 'MEDIUM' ? '#F59E0B' : '#10B981'
+                );
+                const names = data.map(a => a.name);
+
+                const trace = {
+                    x: distances,
+                    y: speeds,
+                    mode: 'markers',
+                    type: 'scatter',
+                    marker: {
+                        size: sizes,
+                        color: colors,
+                        opacity: 0.7
+                    },
+                    text: names,
+                    hoverinfo: 'text+x+y'
+                };
+
+                const layout = {
+                    title: 'Speed vs Distance',
+                    xaxis: { title: 'Miss Distance (km)' },
+                    yaxis: { title: 'Speed (km/s)' },
+                    height: 400
+                };
+
+                Plotly.newPlot('speed-distance-chart', [trace], layout);
+            });
+
+        // Load alert count
+        fetch('/api/alerts')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('alert-count').textContent = data.length;
+            });
+
+        function fetchNewData() {
+            fetch('/fetch-data')
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload();
+                });
+        }
+
+        function showAlerts() {
+            fetch('/api/alerts')
+                .then(response => response.json())
+                .then(data => {
+                    const alertsBody = document.getElementById('alerts-body');
+                    if(data.length === 0) {
+                        alertsBody.innerHTML = '<p class="text-center">No high-risk alerts at this time.</p>';
+                    } else {
+                        let html = '<div class="list-group">';
+                        data.forEach(alert => {
+                            html += `
+                                <div class="list-group-item list-group-item-danger">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">${alert.name}</h6>
+                                        <small>${alert.close_approach_date}</small>
+                                    </div>
+                                    <p class="mb-1">Risk Level: <strong>${alert.risk_level}</strong></p>
+                                    <small>Size: ${alert.diameter_avg_m ? alert.diameter_avg_m.toFixed(0) : 'N/A'}m | 
+                                           Speed: ${alert.relative_velocity_kms ? alert.relative_velocity_kms.toFixed(2) : 'N/A'} km/s | 
+                                           Distance: ${alert.miss_distance_km ? alert.miss_distance_km.toLocaleString() : 'N/A'} km</small>
+                                    <div class="mt-2">
+                                        <button class="btn btn-sm btn-primary" onclick="viewDetails('${alert.id}')">
+                                            View Details
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        html += '</div>';
+                        alertsBody.innerHTML = html;
+                    }
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('alertsModal'));
+                    modal.show();
+                });
+        }
+
+        function viewDetails(id) {
+            window.location.href = `/asteroid/${id}`;
+        }
+
+        function viewAsteroid(id) {
+            viewDetails(id);
+        }
+
+        function sortTable(criteria) {
+            // Simple client-side sorting
+            const table = document.getElementById('asteroids-table');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            rows.sort((a, b) => {
+                const aCells = a.querySelectorAll('td');
+                const bCells = b.querySelectorAll('td');
+                
+                if(criteria === 'name') {
+                    return aCells[0].textContent.localeCompare(bCells[0].textContent);
+                } else if(criteria === 'risk') {
+                    const riskOrder = {CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3};
+                    const aRisk = aCells[5].querySelector('.risk-badge').textContent;
+                    const bRisk = bCells[5].querySelector('.risk-badge').textContent;
+                    return riskOrder[aRisk] - riskOrder[bRisk];
+                }
+                return 0;
+            });
+            
+            // Reappend sorted rows
+            rows.forEach(row => tbody.appendChild(row));
+        }
+    </script>
+</body>
+</html>

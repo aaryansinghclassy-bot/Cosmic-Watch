@@ -1,0 +1,209 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>About | Interstellar Asteroid Tracker</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: #0b0f1a;
+            color: #eaeaea;
+        }
+        .about-container {
+            max-width: 1100px;
+            margin: 70px auto;
+            padding: 45px;
+            background: linear-gradient(145deg, #11182a, #0d1222);
+            border-radius: 14px;
+            box-shadow: 0 0 30px rgba(0, 150, 255, 0.18);
+        }
+        h1 {
+            text-align: center;
+            font-size: 38px;
+            color: #5da9ff;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 16px;
+            color: #aaa;
+            margin-bottom: 40px;
+        }
+        h2 {
+            color: #6fc3ff;
+            margin-top: 35px;
+        }
+        p {
+            line-height: 1.8;
+            font-size: 15px;
+            color: #ddd;
+        }
+        ul {
+            margin-left: 22px;
+        }
+        li {
+            line-height: 1.8;
+            font-size: 15px;
+            color: #ddd;
+        }
+        footer {
+            margin-top: 60px;
+            padding: 20px;
+            text-align: center;
+            font-size: 13px;
+            color: #999;
+            border-top: 1px solid #222;
+        }
+    </style>
+</head>
+<body>
+
+<footer>
+    <div class="expensive-about">
+        <div class="expensive-bg"></div>
+        <div class="expensive-content">
+            <h1 class="expensive-title">Interstellar Asteroid Tracker & Risk Analyser</h1>
+            <div class="expensive-subtitle">
+                Real-Time Monitoring • Risk Assessment • Planetary Safety
+            </div>
+            <div class="expensive-section">
+                <h2>🚀 What is This Project?</h2>
+                <p>
+                    The <strong>Interstellar Asteroid Tracker & Risk Analyser</strong> is a
+                    web-based intelligent system designed to track Near-Earth Objects (NEOs)
+                    and asteroids in real time. The platform uses reliable space data sources
+                    such as NASA APIs to analyze asteroid trajectories, size, velocity,
+                    and proximity to Earth.
+                </p>
+            </div>
+            <div class="expensive-section">
+                <h2>🌍 Importance of the Project</h2>
+                <p>
+                    Thousands of asteroids pass near Earth every year. While most are harmless,
+                    some pose potential threats. This project plays a vital role in:
+                </p>
+                <ul>
+                    <li>Raising awareness about near-Earth asteroids</li>
+                    <li>Providing early risk indicators</li>
+                    <li>Simplifying complex astronomical data</li>
+                    <li>Helping students and researchers understand planetary defense</li>
+                </ul>
+            </div>
+            <div class="expensive-section">
+                <h2>✨ Key Features</h2>
+                <ul>
+                    <li>Real-time asteroid tracking dashboard</li>
+                    <li>Hazardous asteroid risk analysis</li>
+                    <li>Close-approach alerts and warnings</li>
+                    <li>Asteroid search by name or date</li>
+                    <li>User-friendly and modern interface</li>
+                    <li>Accurate data powered by NASA APIs</li>
+                </ul>
+            </div>
+            <div class="expensive-section">
+                <h2>🛰 How It Is Different from Other Trackers</h2>
+                <ul>
+                    <li>Focuses on risk analysis, not just raw data</li>
+                    <li>Simple and easy-to-understand interface</li>
+                    <li>Designed specifically for students and researchers</li>
+                    <li>Clear visual representation of asteroid threats</li>
+                    <li>Educational and practical at the same time</li>
+                </ul>
+            </div>
+        </div>
+        <div class="expensive-footer">
+            {% if not_found %}
+                <span style="color:#ff4d4d;font-weight:600;">Not Found<br>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</span><br>
+            {% endif %}
+            © 2026 Interstellar Asteroid Tracker | Designed for Learning & Safety
+        </div>
+    </div>
+</footer>
+
+<style>
+    .expensive-about {
+        position: relative;
+        min-height: 100vh;
+        overflow: hidden;
+        z-index: 1;
+    }
+    .expensive-bg {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(135deg, #0b0f1a 0%, #6fc3ff 100%);
+        opacity: 0.18;
+        z-index: 0;
+    }
+    .expensive-content {
+        position: relative;
+        max-width: 1100px;
+        margin: 70px auto 0 auto;
+        padding: 48px 40px 32px 40px;
+        background: linear-gradient(145deg, #11182a 60%, #0d1222 100%);
+        border-radius: 24px;
+        box-shadow: 0 0 40px 8px rgba(100,180,255,0.18);
+        z-index: 1;
+        animation: expensiveFadeIn 0.7s cubic-bezier(.68,-0.55,.27,1.55);
+    }
+    @keyframes expensiveFadeIn {
+        0% { opacity: 0; transform: translateY(40px); }
+        100% { opacity: 1; transform: translateY(0); }
+    }
+    .expensive-title {
+        text-align: center;
+        font-size: 44px;
+        color: #5da9ff;
+        font-weight: 700;
+        margin-bottom: 12px;
+        letter-spacing: 1px;
+        text-shadow: 0 2px 12px #222a, 0 0 2px #6fc3ff;
+    }
+    .expensive-subtitle {
+        text-align: center;
+        font-size: 18px;
+        color: #b3d8ff;
+        margin-bottom: 38px;
+        font-weight: 500;
+    }
+    .expensive-section {
+        margin-bottom: 38px;
+        background: rgba(255,255,255,0.02);
+        border-radius: 12px;
+        padding: 24px 18px 18px 18px;
+        box-shadow: 0 2px 12px rgba(100,180,255,0.08);
+    }
+    .expensive-section h2 {
+        color: #6fc3ff;
+        margin-top: 0;
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        letter-spacing: 0.5px;
+    }
+    .expensive-section p, .expensive-section ul, .expensive-section li {
+        font-size: 16px;
+        color: #eaeaea;
+        line-height: 1.8;
+    }
+    .expensive-section ul {
+        margin-left: 24px;
+        margin-bottom: 0;
+    }
+    .expensive-footer {
+        margin-top: 60px;
+        padding: 24px 0 18px 0;
+        text-align: center;
+        font-size: 15px;
+        color: #b3d8ff;
+        border-top: 1px solid #222;
+        background: transparent;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+</style>
+
+</body>
+</html>

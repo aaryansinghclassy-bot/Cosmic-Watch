@@ -1,0 +1,27 @@
+<!-- Asteroid detail page for Interstellar Asteroid Tracker -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Asteroid Detail</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <h1>Asteroid Detail</h1>
+    {% if asteroid %}
+    <div class="asteroid-details">
+        <p><strong>Name:</strong> {{ asteroid.name or 'N/A' }}</p>
+        <p><strong>Size:</strong> {{ asteroid.diameter_avg or asteroid.diameter_max or asteroid.diameter_min or 'N/A' }} m</p>
+        <p><strong>Speed:</strong> {{ asteroid.speed_kms or 'N/A' }} km/s</p>
+        <p><strong>Distance:</strong> {{ asteroid.miss_distance_km or 'N/A' }} km</p>
+        <p><strong>Approach Date:</strong> {{ asteroid.close_approach_date or 'N/A' }}</p>
+        <p><strong>Risk Level:</strong> {{ asteroid.risk_level or 'N/A' }}</p>
+        <p><strong>Orbiting Body:</strong> {{ asteroid.orbiting_body or 'N/A' }}</p>
+        <p><strong>First Observation:</strong> {{ asteroid.first_observation_date or 'N/A' }}</p>
+        <p><strong>Last Observation:</strong> {{ asteroid.last_observation_date or 'N/A' }}</p>
+    </div>
+    {% else %}
+    <p>No asteroid data found.</p>
+    {% endif %}
+</body>
+</html>
